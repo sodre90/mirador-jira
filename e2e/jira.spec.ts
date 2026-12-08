@@ -112,6 +112,15 @@ test("a workspace connects to its Jira project, and its issues are found, read, 
     await shoot(page, "detail");
   });
 
+  await test.step("a button's hover hint shows once through Mirador and stays out of its name", async () => {
+    const workOnThis = detail(page).locator("#work-on-this");
+    await workOnThis.hover();
+    await expect(workOnThis).toHaveAccessibleName("Work on this");
+    await expect(detail(page).getByRole("button", { name: "Work on this", exact: true })).toBeVisible();
+    expect(await workOnThis.evaluate((element) => getComputedStyle(element, "::after").content)).toBe("none");
+    await expect(page.getByRole("tooltip")).toHaveText("A new conversation in this workspace works on it (w)");
+  });
+
   await test.step("moving it to another status happens at once, and Undo moves it back", async () => {
     await detail(page).getByRole("button", { name: /^status/i }).click();
     await detail(page).getByRole("option", { name: "In Review" }).click();
